@@ -35,3 +35,7 @@
 2. Why do we rename uploaded files with `random_bytes()` instead of keeping the original filename? To prevent path traversal attacks (e.g. `../index.php`), avoid filename collisions/overwrites, and strip dangerous characters or double extensions.
 3. Why does the `uploads/` folder have its own `.htaccess` denying PHP execution? As defense-in-depth: even if an attacker somehow uploaded a `.php` file, Apache refuses to execute it.
 4. Why is `enctype="multipart/form-data"` required on the form? Without it, the browser only sends the filename string instead of the actual binary file data, so `$_FILES` remains empty.
+## Task 7: live
+1. What header does `api/events.php` send so the browser knows it is returning JSON? `Content-Type: application/json; charset=utf-8`.
+2. Why do we use `escapeHtml()` before inserting API data with `innerHTML`? To prevent Cross-Site Scripting (XSS) if an event title or description contains HTML or `<script>` tags.
+3. Why does `api/events.php` wrap the filtered array in `array_values()` before `json_encode()`? Because `array_filter()` preserves numeric keys with gaps, which would make `json_encode()` output a JSON object instead of a JSON array.
