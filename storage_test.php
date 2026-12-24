@@ -29,4 +29,5 @@ $after = loadEvents();
   <tr><td>Restored the original list</td><td><?= $restoreOk ? "yes" : "NO" ?></td></tr>
   <tr><td>Events after restoring</td><td><?= count($after) ?></td></tr>
 </table>
+
 <?php require __DIR__ . "/includes/footer.php"; ?>
