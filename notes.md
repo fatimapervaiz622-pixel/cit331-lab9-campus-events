@@ -30,3 +30,8 @@
 2. Why is `novalidate` on the `<form>` tag during testing? It disables browser-side HTML5 validation so we can test and prove that our PHP server-side validation actually works.
 3. Why do we validate on the server even if HTML has `required` or `type="email"`? Because anyone can bypass browser validation using DevTools or `curl`.
 4. What does `checkdate($m, $d, $y)` catch that a regex cannot? Impossible calendar dates like `2027-02-30` or `2026-04-31`.
+## Task 6: posters
+1. Why do we check the file type with `finfo` instead of trusting `$_FILES["poster"]["type"]` or the extension? Because a user can rename any malicious script (like `.php`) to `.jpg` and spoof the browser MIME header; `finfo` inspects the actual file bytes.
+2. Why do we rename uploaded files with `random_bytes()` instead of keeping the original filename? To prevent path traversal attacks (e.g. `../index.php`), avoid filename collisions/overwrites, and strip dangerous characters or double extensions.
+3. Why does the `uploads/` folder have its own `.htaccess` denying PHP execution? As defense-in-depth: even if an attacker somehow uploaded a `.php` file, Apache refuses to execute it.
+4. Why is `enctype="multipart/form-data"` required on the form? Without it, the browser only sends the filename string instead of the actual binary file data, so `$_FILES` remains empty.
