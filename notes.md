@@ -13,3 +13,15 @@
 3. Why is the data folder blocked with .htaccess? To stop anyone from directly downloading `data/events.json` in the browser; Apache returns 403 Forbidden while PHP can still read it from disk.
 4. What did the test page print for each row? Events before: 6, Next id: 7, Saved: yes, During: 7, findEvent(7): yes, Restored: yes, After: 6.
 5. What would happen to the data if two visitors saved at the same instant without a lock? One write could overwrite the other or leave the JSON file half-written and corrupted.
+## Task 3: list
+| Address | Events shown |
+| category=Workshop | 2 |
+| when=upcoming | 4 |
+| when=past | 2 |
+| q=lab | 3 |
+| category=Talk&when=past | 0 |
+ 
+1. What does `use ($category, $when, $q, $today)` do in the filter function? It imports those outer variables into the anonymous closure function so the filter logic can read them.
+2. Why is the date compared as a string ("2027-01-12" < "2027-02-01") and why does this work? Because ISO format (`YYYY-MM-DD`) puts the largest unit first (year, then month, then day), so alphabetical order matches chronological order.
+3. Why are the flash messages looked up in an array instead of printed? To prevent XSS attacks via the URL; only whitelisted messages can ever be displayed, and anything else like `?msg=<b>hi</b>` is ignored.
+4. Which array functions calculate the statistics? `count()`, `array_filter()`, `array_sum()`, `array_column()`, and `array_count_values()`.
