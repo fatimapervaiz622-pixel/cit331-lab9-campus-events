@@ -25,3 +25,8 @@
 2. Why is the date compared as a string ("2027-01-12" < "2027-02-01") and why does this work? Because ISO format (`YYYY-MM-DD`) puts the largest unit first (year, then month, then day), so alphabetical order matches chronological order.
 3. Why are the flash messages looked up in an array instead of printed? To prevent XSS attacks via the URL; only whitelisted messages can ever be displayed, and anything else like `?msg=<b>hi</b>` is ignored.
 4. Which array functions calculate the statistics? `count()`, `array_filter()`, `array_sum()`, `array_column()`, and `array_count_values()`.
+## Task 4: add
+1. What is the Post-Redirect-Get (PRG) pattern and why do we use it? After handling a POST form submission and saving data, the server redirects (`Location: events.php?msg=added`) to a GET page so refreshing the browser does not resubmit the form and create duplicate events.
+2. Why is `novalidate` on the `<form>` tag during testing? It disables browser-side HTML5 validation so we can test and prove that our PHP server-side validation actually works.
+3. Why do we validate on the server even if HTML has `required` or `type="email"`? Because anyone can bypass browser validation using DevTools or `curl`.
+4. What does `checkdate($m, $d, $y)` catch that a regex cannot? Impossible calendar dates like `2027-02-30` or `2026-04-31`.
