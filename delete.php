@@ -20,6 +20,13 @@ if ($event === null) {
     exit;
 }
 
+if (!empty($event["poster"])) {
+    $posterPath = __DIR__ . "/uploads/" . basename($event["poster"]);
+    if (is_file($posterPath)) {
+        unlink($posterPath);
+    }
+}
+
 // Keep every event except the one being deleted
 $remaining = array_filter($events, fn (array $ev) => $ev["id"] !== $id);
 saveEvents($remaining);
