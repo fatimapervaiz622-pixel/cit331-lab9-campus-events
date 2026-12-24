@@ -58,6 +58,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors["description"] = "Description must be 400 characters or fewer.";
     }
 
+    $poster = null;
+    if ($errors === [] && isset($_FILES["poster"])) {
+        try {
+            $poster = handlePosterUpload($_FILES["poster"]);
+        } catch (RuntimeException $ex) {
+            $errors["poster"] = $ex->getMessage();
+        }
+    }
+
     if ($errors === []) {
         $events = loadEvents();
         $events[] = [
@@ -69,7 +78,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             "seats" => $seats,
             "email" => $old["email"],
             "description" => $old["description"],
-            "poster" => null,
+            "poster" => $poster,
         ];
         if (saveEvents($events)) {
             header("Location: events.php?msg=added");
@@ -88,7 +97,7 @@ require __DIR__ . "/includes/header.php";
   <div class="flash error"><?= e($errors["form"]) ?></div>
 <?php endif; ?>
 
-<form class="card" method="post" action="add.php" novalidate>
+<form class="card" method="post" action="add.php" enctype="multipart/form-data" novalidate>
   <label for="title">Title</label>
   <input id="title" name="title" value="<?= e($old["title"]) ?>">
   <?php if (isset($errors["title"])): ?><p class="error"><?= e($errors["title"]) ?></p><?php endif; ?>
@@ -121,6 +130,10 @@ require __DIR__ . "/includes/header.php";
   <label for="description">Description</label>
   <textarea id="description" name="description" rows="3"><?= e($old["description"]) ?></textarea>
   <?php if (isset($errors["description"])): ?><p class="error"><?= e($errors["description"]) ?></p><?php endif; ?>
+
+  <label for="poster">Poster (optional, JPG/PNG/WEBP, max 2 MB)</label>
+  <input id="poster" name="poster" type="file" accept="image/jpeg,image/png,image/webp">
+  <?php if (isset($errors["poster"])): ?><p class="error"><?= e($errors["poster"]) ?></p><?php endif; ?>
 
   <p><button type="submit">Add event</button> <a href="events.php">Cancel</a></p>
 </form>
