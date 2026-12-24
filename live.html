@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live events (fetch) · Campus Events Manager</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Campus Events Manager</h1>
+      <nav>
+        <a href="arrays.php">Arrays</a>
+        <a href="events.php">Events</a>
+        <a href="add.php">Add event</a>
+        <a href="live.html" class="active">Live (fetch)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h2>Live Events (via fetch)</h2>
+
+    <div class="card toolbar">
+      <div>
+        <label for="q">Search</label>
+        <input id="q" placeholder="title or place">
+      </div>
+      <div>
+        <label for="category">Category</label>
+        <select id="category">
+          <option value="">All</option>
+          <option value="Workshop">Workshop</option>
+          <option value="Talk">Talk</option>
+          <option value="Competition">Competition</option>
+          <option value="Social">Social</option>
+        </select>
+      </div>
+      <div>
+        <button id="reload" type="button">Refresh</button>
+      </div>
+    </div>
+
+    <p id="status">Loading events…</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Date</th>
+          <th>Place</th>
+          <th>Seats</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+
+  <script>
+    const qInput = document.getElementById("q");
+    const catSelect = document.getElementById("category");
+    const reloadBtn = document.getElementById("reload");
+    const statusEl = document.getElementById("status");
+    const rowsEl = document.getElementById("rows");
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str ?? "";
+      return div.innerHTML;
+    }
+
+    async function loadLiveEvents() {
+      const params = new URLSearchParams();
+      if (qInput.value.trim()) params.set("q", qInput.value.trim());
+      if (catSelect.value) params.set("category", catSelect.value);
+
+      statusEl.textContent = "Loading events…";
+      try {
+        const res = await fetch("api/events.php?" + params.toString());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const events = await res.json();
+
+        statusEl.textContent = `${events.length} event(s) loaded.`;
+        if (events.length === 0) {
+          rowsEl.innerHTML = '<tr><td colspan="5">No events match your filters.</td></tr>';
+          return;
+        }
+
+        rowsEl.innerHTML = events.map(ev => `
+          <tr>
+            <td><strong>${escapeHtml(ev.title)}</strong><br><small>${escapeHtml(ev.description)}</small></td>
+            <td><span class="tag">${escapeHtml(ev.category)}</span></td>
+            <td>${escapeHtml(ev.date)}</td>
+            <td>${escapeHtml(ev.place)}</td>
+            <td>${Number(ev.seats)}</td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        statusEl.textContent = "Could not load events: " + err.message;
+        rowsEl.innerHTML = "";
+      }
+    }
+
+    qInput.addEventListener("input", loadLiveEvents);
+    catSelect.addEventListener("change", loadLiveEvents);
+    reloadBtn.addEventListener("click", loadLiveEvents);
+
+    loadLiveEvents();
+  </script>
+</body>
+</html>
